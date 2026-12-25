@@ -59,7 +59,8 @@ export async function scanWorkspace(reader: NotionReader, now = new Date()): Pro
     parents.set(dataSource.id, raw.database_parent);
   };
 
-  const namePromise = reader.workspaceName();
+  // The name is only a label. If the token is bad, the search below reports it.
+  const namePromise = reader.workspaceName().catch(() => null);
   let cursor: string | undefined;
   do {
     const page = await reader.searchDataSources(cursor);

@@ -97,4 +97,16 @@ describe("scanWorkspace", () => {
       scanWorkspace(fakeReader({ searchDataSources: () => Promise.reject(new Error("unauthorized")) })),
     ).rejects.toThrow("unauthorized");
   });
+
+  it("falls back to a plain name, and reports a rejected token once", async () => {
+    const workspaceName = () => Promise.reject(new Error("no name"));
+    expect((await scanWorkspace(fakeReader({ workspaceName }))).name).toBe("Notion workspace");
+
+    // Vitest fails the run if the name request's rejection is left unhandled.
+    const searchDataSources = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      throw new Error("unauthorized");
+    };
+    await expect(scanWorkspace(fakeReader({ workspaceName, searchDataSources }))).rejects.toThrow("unauthorized");
+  });
 });
