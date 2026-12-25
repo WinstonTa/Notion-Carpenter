@@ -12,9 +12,21 @@ const plainText = (parts: { plain_text: string }[]) => parts.map((p) => p.plain_
 /** Notion accepts IDs with or without dashes; compare them in one form. */
 export const normalizeId = (id: string) => id.replaceAll("-", "").toLowerCase();
 
+/**
+ * Notion percent-encodes a property's own ID ("IG%7Be") but not the IDs that
+ * rollups point at ("IG{e"), so decode every property ID before comparing them.
+ */
+export function normalizePropertyId(id: string): string {
+  try {
+    return decodeURIComponent(id);
+  } catch {
+    return id; // Already decoded, with a literal "%" in it.
+  }
+}
+
 function normalizeProperty(property: NotionProperty): Property {
   const base: Property = {
-    id: property.id,
+    id: normalizePropertyId(property.id),
     name: property.name,
     type: property.type,
     description: property.description || null,
@@ -28,7 +40,7 @@ function normalizeProperty(property: NotionProperty): Property {
           targetId: normalizeId(property.relation.data_source_id),
           syncedPropertyId:
             property.relation.type === "dual_property"
-              ? property.relation.dual_property.synced_property_id
+              ? normalizePropertyId(property.relation.dual_property.synced_property_id)
               : null,
         },
       };
@@ -36,9 +48,9 @@ function normalizeProperty(property: NotionProperty): Property {
       return {
         ...base,
         rollup: {
-          relationPropertyId: property.rollup.relation_property_id,
+          relationPropertyId: normalizePropertyId(property.rollup.relation_property_id),
           relationName: property.rollup.relation_property_name,
-          targetPropertyId: property.rollup.rollup_property_id,
+          targetPropertyId: normalizePropertyId(property.rollup.rollup_property_id),
           targetName: property.rollup.rollup_property_name,
           calculation: property.rollup.function,
         },

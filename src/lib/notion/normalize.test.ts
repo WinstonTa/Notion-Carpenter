@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { normalizeDataSource, normalizeId } from "./normalize";
+import { normalizeDataSource, normalizeId, normalizePropertyId } from "./normalize";
+import { getRelationships, getRollupsReading } from "../schema/graph";
 import { rawDataSource, rawProperty, relationTo } from "@/test/notion-fixtures";
 
 describe("normalizeDataSource", () => {
@@ -40,4 +41,31 @@ describe("normalizeDataSource", () => {
 
 it("normalizeId ignores dashes and case", () => {
   expect(normalizeId("AB-cd-12")).toBe(normalizeId("abcd12"));
+});
+
+describe("property IDs", () => {
+  it("decodes encoded IDs and leaves decoded ones alone", () => {
+    expect(normalizePropertyId("IG%7Be")).toBe("IG{e");
+    expect(normalizePropertyId("IG{e")).toBe("IG{e");
+    expect(normalizePropertyId("a%")).toBe("a%");
+  });
+
+  it("matches a rollup to its relation when Notion encodes only one of them", () => {
+    const invoices = normalizeDataSource(
+      rawDataSource("a", {
+        Orders: relationTo("b", "x%7Cy", "IG%7Be"),
+        Total: rawProperty("rollup", {
+          function: "sum", relation_property_id: "IG{e", relation_property_name: "Orders",
+          rollup_property_id: "p|q", rollup_property_name: "Price",
+        }),
+      }),
+    );
+    const orders = normalizeDataSource(
+      rawDataSource("b", { Price: rawProperty("number", {}, "p%7Cq"), Invoice: relationTo("a", "IG%7Be", "x%7Cy") }),
+    );
+    const [use] = getRollupsReading("b", [invoices, orders]);
+    expect(use.property.name).toBe("Total");
+    expect(orders.properties.find((p) => p.id === use.readsPropertyId)?.name).toBe("Price");
+    expect(getRelationships([invoices, orders])).toHaveLength(1);
+  });
 });
