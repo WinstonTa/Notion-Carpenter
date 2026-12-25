@@ -15,6 +15,10 @@ import { CARD_WIDTH, cardHeight, layoutCards, lineSides, type Position } from "@
 import type { DataSource, Relationship } from "@/lib/schema/types";
 import { DataSourceCard, handleId, HEADER_HANDLE, MapContext, type CardNode } from "./data-source-card";
 
+/** Bigger workspaces get a minimap, and the map leaves room so it doesn't cover a card. */
+const MINIMAP_ABOVE = 20;
+const MINIMAP_SPACE = 175;
+
 const nodeTypes = { dataSource: DataSourceCard };
 
 type Props = {
@@ -133,12 +137,15 @@ function Canvas({
         elementsSelectable={false}
         deleteKeyCode={null}
         fitView
+        fitViewOptions={{
+          padding: { top: 32, x: 32, bottom: dataSources.length > MINIMAP_ABOVE ? MINIMAP_SPACE : 32 },
+        }}
         minZoom={0.05}
         onlyRenderVisibleElements={dataSources.length > 100}
         aria-label="Schema map"
       >
         <Controls showInteractive={false} />
-        {dataSources.length > 20 && <MiniMap pannable zoomable className="hidden md:block" />}
+        {dataSources.length > MINIMAP_ABOVE && <MiniMap pannable zoomable className="hidden md:block" />}
       </ReactFlow>
     </MapContext>
   );
