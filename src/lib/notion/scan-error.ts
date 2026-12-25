@@ -5,7 +5,7 @@ export function describeScanError(error: unknown): string {
   if (isNotionClientError(error)) {
     switch (error.code) {
       case APIErrorCode.Unauthorized:
-        return "Notion rejected the token. Check NOTION_TOKEN in .env.local, then restart the app.";
+        return "Notion rejected the token. Check NOTION_TOKEN in your .env.local or .env file, then restart the app.";
       case APIErrorCode.RestrictedResource:
         return "This token can't read content. Create one with the Notion API capability.";
       case APIErrorCode.RateLimited:
