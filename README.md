@@ -4,6 +4,7 @@
 
 **See how all your Notion databases fit together, on one map.**
 
+[![CI](https://github.com/WinstonTa/Notion-Carpenter/actions/workflows/ci.yml/badge.svg)](https://github.com/WinstonTa/Notion-Carpenter/actions/workflows/ci.yml)
 ![Status: early version](https://img.shields.io/badge/Status-Early%20version-D97706)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-3178C6)](package.json)
 
@@ -96,6 +97,8 @@ npm run typecheck
 ```powershell
 npm run lint
 ```
+
+GitHub runs these and a production build on every pull request.
 
 ## How it works
 
