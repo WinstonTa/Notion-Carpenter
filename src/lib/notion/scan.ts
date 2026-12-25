@@ -1,6 +1,6 @@
 import type { DataSourceObjectResponse } from "@notionhq/client";
 import type { DataSource, Workspace } from "../schema/types";
-import { inaccessibleDataSource, normalizeDataSource, normalizeId } from "./normalize";
+import { inaccessibleDataSource, normalizeDataSource } from "./normalize";
 
 export type NotionParent = DataSourceObjectResponse["database_parent"];
 

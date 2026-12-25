@@ -1,5 +1,5 @@
 import "server-only";
-import { APIErrorCode, Client, isFullBlock, isFullDataSource, isFullPage, isNotionClientError } from "@notionhq/client";
+import { APIErrorCode, Client, type ClientOptions, isFullBlock, isFullDataSource, isFullPage, isNotionClientError } from "@notionhq/client";
 import type { NotionReader } from "./scan";
 
 /** Notion answers "not found" both for missing objects and for ones this token can't see. */
@@ -15,11 +15,13 @@ async function orNullWithoutAccess<T>(request: Promise<T>): Promise<T | null> {
 }
 
 /** Connects the scanner to Notion. It only ever calls read endpoints. */
-export function createNotionReader(token: string): NotionReader {
+export function createNotionReader(token: string, options: Pick<ClientOptions, "fetch"> = {}): NotionReader {
   const notion = new Client({
     auth: token,
     notionVersion: "2026-12-01",
     retry: { maxRetries: 5 },
+    logger: () => {}, // Errors are reported by the caller, without workspace content.
+    ...options,
   });
 
   return {
