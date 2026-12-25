@@ -49,7 +49,7 @@ describe("scanWorkspace", () => {
       fakeReader(searchReturns(rawDataSource("a", { Next: relationTo("secret") }))),
     );
     expect(result.dataSources.find((d) => d.id === "secret")?.accessible).toBe(false);
-    expect(result.warnings).toEqual(["1 related database can't be opened with this token."]);
+    expect(result.warnings).toEqual(["1 related database isn't shared with this app."]);
   });
 
   it("warns when Notion cuts the search short", async () => {

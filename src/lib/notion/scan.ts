@@ -109,8 +109,8 @@ export async function scanWorkspace(reader: NotionReader, now = new Date()): Pro
   if (noAccess > 0) {
     warnings.push(
       noAccess === 1
-        ? "1 related database can't be opened with this token."
-        : `${noAccess} related databases can't be opened with this token.`,
+        ? "1 related database isn't shared with this app."
+        : `${noAccess} related databases aren't shared with this app.`,
     );
   }
 

@@ -7,7 +7,7 @@ export function describeScanError(error: unknown): string {
       case APIErrorCode.Unauthorized:
         return "Notion rejected the token. Check NOTION_TOKEN in your .env.local or .env file, then restart the app.";
       case APIErrorCode.RestrictedResource:
-        return "This token can't read content. Create one with the Notion API capability.";
+        return "This connection isn't allowed to read content. Check its capabilities in the Notion developer portal.";
       case APIErrorCode.RateLimited:
         return "Notion is limiting requests. Wait a minute, then scan again.";
       case ClientErrorCode.RequestTimeout:
