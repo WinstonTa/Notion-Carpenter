@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { sampleWorkspace } from "../sample-workspace";
 import { getRelationships } from "./graph";
 import { propertyNote, typeName } from "./labels";
-import { CARD_WIDTH, cardHeight, layoutCards, lineSides, visibleProperties } from "./layout";
+import { CARD_WIDTH, cardHeight, layoutCards, lineSides, rankFromHubs, visibleProperties } from "./layout";
 
 const { dataSources } = sampleWorkspace;
 const relationships = getRelationships(dataSources);
@@ -25,6 +25,27 @@ describe("layoutCards", () => {
     expect((await layoutCards(new ELK(), [], [], true)).size).toBe(0);
     expect((await layoutCards(new ELK(), dataSources.slice(0, 1), relationships, true)).size).toBe(1);
   });
+});
+
+describe("rankFromHubs", () => {
+  const links: [string, string][] = [["a", "hub"], ["hub", "b"], ["c", "hub"], ["b", "far"]];
+  const ids = ["a", "b", "c", "far", "hub", "alone"];
+
+  it("counts steps away from the most connected card", () => {
+    expect(Object.fromEntries(rankFromHubs(ids, links, false))).toEqual({ hub: 0, a: 1, b: 1, c: 1, far: 2, alone: 0 });
+  });
+
+  it("splits neighbours across both sides and keeps each branch on its side", () => {
+    const ranks = rankFromHubs(ids, links, true);
+    expect([ranks.get("a"), ranks.get("b"), ranks.get("c")].sort()).toEqual([-1, -1, 1]);
+    expect(ranks.get("far")).toBe(ranks.get("b")! * 2);
+  });
+});
+
+it("fits the sample workspace without stringing it into one long row", async () => {
+  const positions = [...(await layoutCards(new ELK(), dataSources, relationships, true)).values()];
+  const width = Math.max(...positions.map((p) => p.x)) + CARD_WIDTH;
+  expect(width).toBeLessThan(2200);
 });
 
 it("keeps every relation visible when other properties are hidden", () => {
