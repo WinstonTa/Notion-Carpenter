@@ -35,11 +35,13 @@ function PropertyDetail({ property, titleOf }: { property: Property; titleOf: (i
 }
 
 export function DetailsPanel({
-  dataSource, dataSources, titleOf, isolated, onIsolate, onClose,
+  dataSource, dataSources, titleOf, shareUrl, isolated, onIsolate, onClose,
 }: {
   dataSource: DataSource;
   dataSources: DataSource[];
   titleOf: (id: string) => string | undefined;
+  /** Where a signed-in person can share more pages. Null when they can't. */
+  shareUrl: string | null;
   isolated: boolean;
   onIsolate: (isolated: boolean) => void;
   onClose: () => void;
@@ -62,7 +64,15 @@ export function DetailsPanel({
       {dataSource.location && <p className="mt-1 text-graphite">In {dataSource.location}</p>}
       {dataSource.description && <p className="mt-2">{dataSource.description}</p>}
       {!dataSource.accessible && (
-        <p className="mt-2">A relation points to this database, but your token can&apos;t open it. Ask its owner to share it with you, then scan again.</p>
+        <p className="mt-2">
+          A relation points to this database, but the app can&apos;t open it.{" "}
+          {shareUrl && (
+            <>
+              If it&apos;s yours, <a href={shareUrl} className="underline underline-offset-2">share more pages</a>.{" "}
+            </>
+          )}
+          If someone else owns it, ask them for access, then scan again.
+        </p>
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">

@@ -84,7 +84,7 @@ export const DataSourceCard = memo(function DataSourceCard({ id, data }: NodePro
       </ul>
       {(hidden > 0 || !dataSource.accessible) && (
         <p className="flex items-center px-3 text-graphite" style={{ height: FOOTER_HEIGHT }}>
-          {dataSource.accessible ? `${hidden} more ${hidden === 1 ? "property" : "properties"}` : "Your token can't open this"}
+          {dataSource.accessible ? `${hidden} more ${hidden === 1 ? "property" : "properties"}` : "Not shared with this app"}
         </p>
       )}
     </div>
